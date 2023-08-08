@@ -22,7 +22,3 @@
 ```
 
 以上就是关于 `Gua.ToBytes` 的所有内容了。其中需要注意，最高位的 `1` 表示结束，而不是一根爻，因此比如在取错卦时，不能把它取反。同时，由于书写习惯，最低位的爻是整个数组最左侧的值的最右侧，需要稍加注意。
-
-# Implementation Details Of `Gua.ToBytes`
-
-This page is currently under maintenance...

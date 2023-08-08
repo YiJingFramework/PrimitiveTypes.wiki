@@ -249,9 +249,3 @@ Console.WriteLine(gua == gua2); // True
 ```
 
 这种转换一般只会在非常特殊的场合下使用。而且即使需要使用，一般也不需要关注得到的 `byte[]` 具体是什么值，只需要知道它可以正确还原就足够了。如果确实想要了解相关细节，可以点击[这里](./Implementation-Details-Of-`Gua.ToBytes`)。
-
----
-
-# Introduction
-
-The English version is currently under maintenance...
