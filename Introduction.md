@@ -194,7 +194,7 @@ Console.WriteLine($"{jia:N} {yi:N} {bing:N} {ding:N} {wu:N} {gui:N}"); // 1 2 3 
 
 卦是由若干具有阴阳属性的爻组成的。通常来说，我们用到的就是三根爻的八卦和六根爻的六十四卦，但是这里给出的 `Gua` 支持任意的爻数。
 
-> 在 [YiJingFramework.PrimitiveTypes.GuaWithFixedCount](https://github.com/YiJingFramework/PrimitiveTypes.GuaWithFixedCount/wiki) 提供了只支持固定爻数的卦，从而避免额外的爻数检查。
+> 在 [YiJingFramework.PrimitiveTypes.GuaWithFixedCount](https://github.com/YiJingFramework/PrimitiveTypes.GuaWithFixedCount/wiki) 提供了只支持固定爻数的卦，从而能够及时在编译期发现错误。
 
 `Gua` 其实就是一个不可变的有序的爻的集合，可以通过以下方式来创建 `Gua` ：
 
@@ -226,7 +226,7 @@ Console.WriteLine($"{string.Join(',', dui)}"); // Yang,Yang,Yin
 
 同时，它也实现了 `Parse` 和 `TryParse` 等方法，支持 json 序列化。它也实现了 `IComparable` 、 `IEquatable` 和 `IEqualityOperators` 等接口，可以使用 `==` 等运算符进行比较。
 
-除此之外， `Gua` 可以被转换为 `byte[]` ：
+最后， `Gua` 还可以被转换为 `byte[]` ：
 
 ```csharp
 using YiJingFramework.PrimitiveTypes;
@@ -248,4 +248,4 @@ var gua2 = Gua.FromBytes(byteArray);
 Console.WriteLine(gua == gua2); // True
 ```
 
-这种转换一般只会在非常特殊的场合下使用。而且即使需要使用，一般也不需要关注得到的 `byte[]` 具体是什么值，只需要知道它可以正确还原就足够了。如果确实想要了解相关细节，可以点击[这里](./Implementation-Details-Of-`Gua.ToBytes`)。
+不过，这种转换一般只会在非常特殊的场合下使用。而且即使需要使用，一般也不需要关注得到的 `byte[]` 具体是什么值，只需要知道它可以正确还原就足够了。如果确实想要了解相关细节，可以点击[这里](./Implementation-Details-Of-`Gua.ToBytes`)。
