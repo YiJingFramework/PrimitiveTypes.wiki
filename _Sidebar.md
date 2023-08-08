@@ -2,11 +2,11 @@
 
 - [Home](./)
 
-## Main
+## Main Pages
 
 - [Introduction](./Introduction)
 
-## Additional
+## Additional Pages
 
 Most of them are linked in the main pages.
 
