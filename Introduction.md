@@ -9,14 +9,15 @@
 ```csharp
 using YiJingFramework.PrimitiveTypes;
 
-var wood = Wuxing.Wood;
-var water = Wuxing.Parse(" 水 \t ");
-_ = Wuxing.TryParse(" metal \t ", out var metal);
+var mu = Wuxing.Mu;
+var shui = Wuxing.Parse(" 水 \t ");
+_ = Wuxing.TryParse(" jin \t ", out var jin);
 
-var fire = (Wuxing)6;
+var huo = (Wuxing)6;
+Console.WriteLine(huo); // Huo
 ```
 
-最后一行的 `(Wuxing)6` ，虽然五行只有五个，但是可以看到，这种强制转换允许使用超过范围的值，具体的值是这样的：
+倒数第二行的 `(Wuxing)6` ，虽然五行只有五个，但是可以看到，这种强制转换允许使用超过范围的值，具体的值是这样的：
 
 |`i`|`w=(Wuxing)i`|`(int)w`|
 |:-:|:-:|:-:|
@@ -32,40 +33,27 @@ var fire = (Wuxing)6;
 |6|火|1|
 |...|...|...|
 
-这种转换主要是可以利用于某些特殊场景下的序列化，同时也方便直接用数学上的计算来获取生克之类，一般情况下是不建议使用的，因为这些数字没有直接的实际意义。其提供的运算符 `+` 和 `-` 也是如此。
+这种转换主要是可以利用于直接用数学上的计算来获取生克之类，以及更方便通过 `switch` 进行匹配。一般情况下是不建议使用的，因为这些数字没有直接的实际意义。其提供的运算符 `+` 和 `-` 也是如此。
 
-其中进行 json 序列化和反序列化时，也不建议使用，因为我们已经为其添加了针对 `System.Text.Json` 的支持：
-
-```csharp
-using System.Text.Json;
-using YiJingFramework.PrimitiveTypes;
-
-var s = JsonSerializer.Serialize(Wuxing.Wood);
-var wood = JsonSerializer.Deserialize<Wuxing>(s);
-
-Console.WriteLine(s); // "Wood"
-Console.WriteLine(wood); // Wood
-```
-
-可以看出，其默认的 json 序列化行为是把它转换为字符串储存，而非使用上述的整形数字，这是出于可读性的考虑。并且无论是 json 序列化还是 `ToString` 的默认行为，都是转为首字母大写的英语。如果需要，可以传入 `"C"` 以使用中文：
+可以看出，其默认的 `ToString` 行为，是转为首字母大写的拼音，也支持传入 `"C"` 以使用中文：
 
 ```csharp
 using YiJingFramework.PrimitiveTypes;
 
-Console.WriteLine(Wuxing.Wood.ToString("G")); // Wood
-Console.WriteLine(Wuxing.Wood.ToString("C")); // 木
+Console.WriteLine(Wuxing.Mu.ToString("G")); // Mu
+Console.WriteLine(Wuxing.Mu.ToString("C")); // 木
 
-Console.WriteLine(Wuxing.Fire); // Fire
-Console.WriteLine($"{Wuxing.Fire:C}"); // 火
+Console.WriteLine(Wuxing.Huo); // Huo
+Console.WriteLine($"{Wuxing.Huo:C}"); // 火
 
-Console.WriteLine(Wuxing.Earth); // Earth
-Console.WriteLine($"{Wuxing.Earth:C}"); // 土
+Console.WriteLine(Wuxing.Tu); // Tu
+Console.WriteLine($"{Wuxing.Tu:C}"); // 土
 
-Console.WriteLine(Wuxing.Metal); // Metal
-Console.WriteLine($"{Wuxing.Metal:C}"); // 金
+Console.WriteLine(Wuxing.Jin); // Jin
+Console.WriteLine($"{Wuxing.Jin:C}"); // 金
 
-Console.WriteLine(Wuxing.Water); // Water
-Console.WriteLine($"{Wuxing.Water:C}"); // 水
+Console.WriteLine(Wuxing.Shui); // Shui
+Console.WriteLine($"{Wuxing.Shui:C}"); // 水
 ```
 
 > 其他语言不会再在这个包中支持，不过自己实现一个方法也是相对方便的，也可以借助 [YiJingFramework.EntityRelations](https://github.com/YiJingFramework/EntityRelations/wiki) 提供的扩展方法加以支持。
@@ -76,21 +64,12 @@ Console.WriteLine($"{Wuxing.Water:C}"); // 水
 
 ## 天干地支
 
-`Tiangan` 和 `Dizhi` 与 `Wuxing` 是非常相似的，唯一的不同的是天干地支具有序数的。因此它们除了可以和整形数字进行强转外，还直接提供了 `Index` 属性，以及一个有参数的构造函数：
+`Tiangan` 和 `Dizhi` 与 `Wuxing` 是非常相似的：
 
 ```csharp
 using YiJingFramework.PrimitiveTypes;
 
 var jia = Tiangan.Jia;
-var yi = new Tiangan(jia.Index + 1);
-```
-
-考虑到这种操作还可能非常频繁，因此还可以这样做：
-
-```csharp
-using YiJingFramework.PrimitiveTypes;
-
-var jia = new Tiangan(1);
 var yi = jia + 1;
 var bing = yi.Next();
 var ding = jia + 13;
@@ -98,10 +77,10 @@ var wu = ding.Next(-9);
 
 var gui = jia - 1;
 
-Console.WriteLine($"{jia:N} {yi:N} {bing:N} {ding:N} {wu:N} {gui:N}"); // 1 2 3 4 5 12
+Console.WriteLine($"{jia} {yi} {bing} {ding:C}{wu:C}{gui:C}"); // Jia Yi Bing 丁戊癸
 ```
 
-可以看出，干支也支持超过范围的值，而且与五行不同，是不包含零的，具体如下表：
+可以看出，干支也支持超过范围的值，但是与五行不同，它是不包含零的，具体如下表：
 
 |`i`|`t=(Tiangan)i`|`(int)t`|
 |:-:|:-:|:-:|
@@ -143,35 +122,45 @@ Console.WriteLine($"{jia:N} {yi:N} {bing:N} {ding:N} {wu:N} {gui:N}"); // 1 2 3 
 |12|丑|2|
 |...|...|...|
 
-同时还可以看出，干支的 `ToString` 方法允许传入 `"N"` 以获取它的序数。具体的结果如下表：
+与五行有一点不同的是，干支的默认值为 `1` 对应的干支而不是 `0` ：
 
-|天干|默认或`"G"`或序列化|`"C"`|`"N"`|
-|:-:|:-:|:-:|:-:|
-|甲|`"Jia"`|`"甲"`|`"1"`|
-|乙|`"Yi"`|`"乙"`|`"2"`|
-|丙|`"Bing"`|`"丙"`|`"3"`|
-|丁|`"Ding"`|`"丁"`|`"4"`|
-|戊|`"Wu"`|`"戊"`|`"5"`|
-|己|`"Ji"`|`"己"`|`"6"`|
-|庚|`"Geng"`|`"庚"`|`"7"`|
-|辛|`"Xin"`|`"辛"`|`"8"`|
-|壬|`"Ren"`|`"壬"`|`"9"`|
-|癸|`"Gui"`|`"癸"`|`"10"`|
+```csharp
+using YiJingFramework.PrimitiveTypes;
 
-|地支|默认或`"G"`或序列化|`"C"`|`"N"`|
-|:-:|:-:|:-:|:-:|
-|子|`"Zi"`|`"子"`|`"1"`|
-|丑|`"Chou"`|`"丑"`|`"2"`|
-|寅|`"Yin"`|`"寅"`|`"3"`|
-|卯|`"Mao"`|`"卯"`|`"4"`|
-|辰|`"Chen"`|`"辰"`|`"5"`|
-|巳|`"Si"`|`"巳"`|`"6"`|
-|午|`"Wu"`|`"午"`|`"7"`|
-|未|`"Wei"`|`"未"`|`"8"`|
-|申|`"Shen"`|`"申"`|`"9"`|
-|酉|`"You"`|`"酉"`|`"10"`|
-|戌|`"Xu"`|`"戌"`|`"11"`|
-|亥|`"Hai"`|`"亥"`|`"12"`|
+Console.WriteLine((int)default(Wuxing)); // 0
+Console.WriteLine((int)default(Tiangan)); // 1
+Console.WriteLine(default(Dizhi).ToString("C")); // 子
+```
+
+上两例也可以看出， `ToString` 方法也支持拼音和中文两种，具体结果如下表：
+
+|天干|默认或`"G"`|`"C"`|
+|:-:|:-:|:-:|
+|甲|`"Jia"`|`"甲"`|
+|乙|`"Yi"`|`"乙"`|
+|丙|`"Bing"`|`"丙"`|
+|丁|`"Ding"`|`"丁"`|
+|戊|`"Wu"`|`"戊"`|
+|己|`"Ji"`|`"己"`|
+|庚|`"Geng"`|`"庚"`|
+|辛|`"Xin"`|`"辛"`|
+|壬|`"Ren"`|`"壬"`|
+|癸|`"Gui"`|`"癸"`|
+
+|地支|默认或`"G"`|`"C"`|
+|:-:|:-:|:-:|
+|子|`"Zi"`|`"子"`|
+|丑|`"Chou"`|`"丑"`|
+|寅|`"Yin"`|`"寅"`|
+|卯|`"Mao"`|`"卯"`|
+|辰|`"Chen"`|`"辰"`|
+|巳|`"Si"`|`"巳"`|
+|午|`"Wu"`|`"午"`|
+|未|`"Wei"`|`"未"`|
+|申|`"Shen"`|`"申"`|
+|酉|`"You"`|`"酉"`|
+|戌|`"Xu"`|`"戌"`|
+|亥|`"Hai"`|`"亥"`|
 
 ## 阴阳
 
@@ -179,13 +168,9 @@ Console.WriteLine($"{jia:N} {yi:N} {bing:N} {ding:N} {wu:N} {gui:N}"); // 1 2 3 
 
 除此之外，它不支持加减运算，但是支持布尔类型所具有的 `!` 运算符，以及 `&` 、 `|` 和 `^` 运算。但是我们不打算为它实现 `operator true` 和 `operator false` ，因为它本身并不是一个布尔值，上述的所有运算也都是只定义在两个 `Yinyang` 之间。
 
-同时，它不支持在 `ToString` 中使用 `"N"` ，也没有什么 `"B"` ，因为我们认为阳和阴并不能被 `"true"` 和 `"false"` 所表示。
-
-> 地支当然也不能被数字表示。不过，如果拿给你一个数字，再说它现在表示一个地支，好像很自然就能猜到它就是那个序数。但是拿到一个 `true` ，我们说不太清楚它到底是阴还是阳，只能说它看起来比较符合阳的性质，总之不是那么直接。
-
 具体 `Yinyang` 的 `ToString` 结果如下表：
 
-|阴阳|默认或`"G"`或序列化|`"C"`|
+|阴阳|默认或`"G"`|`"C"`|
 |:-:|:-:|:-:|
 |阴|`"Yin"`|`"阴"`|
 |阳|`"Yang"`|`"阳"`|
@@ -222,9 +207,9 @@ Console.WriteLine($"{dui[0]} {dui[1]} {dui[2]}"); // Yang Yang Yin
 Console.WriteLine($"{string.Join(',', dui)}"); // Yang,Yang,Yin
 ```
 
-上例中其实我们也已经看到了 `Gua.ToString` 的效果，它使用 `'1'` 表示阳爻、 `'0'` 表示阴爻，从而把卦转为一个相对简短的字符串，也是先下后上的顺序。
+上例中我们也已经看到了 `Gua.ToString` 的效果，它使用 `'1'` 表示阳爻、 `'0'` 表示阴爻，从而把卦转为一个相对简短的字符串，也是先下后上的顺序。
 
-同时，它也实现了 `Parse` 和 `TryParse` 等方法，支持 json 序列化。它也实现了 `IComparable` 、 `IEquatable` 和 `IEqualityOperators` 等接口，可以使用 `==` 等运算符进行比较。
+同时，它也实现了 `Parse` 和 `TryParse` 等方法，以及 `IComparable` 、 `IEquatable` 和 `IEqualityOperators` 等接口，可以使用 `==` 等运算符进行比较。
 
 最后， `Gua` 还可以被转换为 `byte[]` ：
 
