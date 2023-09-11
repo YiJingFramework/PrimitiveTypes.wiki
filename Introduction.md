@@ -80,9 +80,9 @@ var gui = jia - 1;
 Console.WriteLine($"{jia} {yi} {bing} {ding:C}{wu:C}{gui:C}"); // Jia Yi Bing 丁戊癸
 ```
 
-可以看出，干支也支持超过范围的值，但是与五行不同，它是不包含零的，具体如下表：
+可以看出，干支也支持超过范围的值。但是与五行不同，它的序数是具有一定意义的，因此需要使用 `Index` 属性和 `FromIndex` 方法，而不是通过强制转换运算。而且它的值是从一开始的，具体如下表：
 
-|`i`|`t=(Tiangan)i`|`(int)t`|
+|`i`|`t=Tiangan.FromIndex(i)`|`t.Index`|
 |:-:|:-:|:-:|
 |...|...|...|
 |-1|壬|9|
@@ -101,7 +101,7 @@ Console.WriteLine($"{jia} {yi} {bing} {ding:C}{wu:C}{gui:C}"); // Jia Yi Bing �
 |12|乙|2|
 |...|...|...|
 
-|`i`|`d=(Dizhi)i`|`(int)d`|
+|`i`|`d=Dizhi.FromIndex(i)`|`d.Index`|
 |:-:|:-:|:-:|
 |...|...|...|
 |-1|戌|11|
@@ -118,21 +118,24 @@ Console.WriteLine($"{jia} {yi} {bing} {ding:C}{wu:C}{gui:C}"); // Jia Yi Bing �
 |**10**|**酉**|**10**|
 |**11**|**戌**|**11**|
 |**12**|**亥**|**12**|
-|11|子|1|
-|12|丑|2|
+|13|子|1|
+|14|丑|2|
 |...|...|...|
 
-与五行有一点不同的是，干支的默认值为 `1` 对应的干支而不是 `0` ：
+不过，由于结构体的限制，在使用 `default` 进行创建时，它的内部值会为零，不会调用任何的构造函数。因此，上述操作必须是存在额外开销的。考虑到这一问题，我们仍然提供了强制转换运算符，它返回的结果始终是 `Index - 1` ：
 
 ```csharp
 using YiJingFramework.PrimitiveTypes;
 
 Console.WriteLine((int)default(Wuxing)); // 0
-Console.WriteLine((int)default(Tiangan)); // 1
-Console.WriteLine(default(Dizhi).ToString("C")); // 子
+Console.WriteLine(default(Tiangan).Index); // 1
+Console.WriteLine(Dizhi.FromIndex(1).ToString("C")); // 子
+
+Console.WriteLine((int)default(Tiangan)); // 0
+Console.WriteLine(((Dizhi)0).ToString("C")); // 子
 ```
 
-上两例也可以看出， `ToString` 方法也支持拼音和中文两种，具体结果如下表：
+上两例也可以看到， `ToString` 方法也支持拼音和中文两种，具体结果如下表：
 
 |天干|默认或`"G"`|`"C"`|
 |:-:|:-:|:-:|
